@@ -1,4 +1,4 @@
-google-genai>=2.19
+google-genai>=3.7.0
 elevenlabs>=2.49
 speechify-api>=3.0
 requests>=2.32

@@ -34,7 +34,7 @@ Gemini 3.5 Transcribe STT 스크립트
     - --vocab <파일>로 다른 경로 지정, --no-keyterms로 자동 로드 해제
 
 필요 패키지:
-    pip install google-genai   (2.19.0에서 client.interactions 확인)
+    pip install -r requirements.txt
 분할 기능에는 ffmpeg/ffprobe가 PATH에 있어야 합니다.
 """
 
@@ -346,7 +346,7 @@ def main():
         print(f"재생 길이: {format_timestamp(duration)}")
 
     from google import genai
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
 
     texts = []
     turns = []

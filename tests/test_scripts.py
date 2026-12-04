@@ -57,6 +57,51 @@ class HelpWithoutKeyTest(unittest.TestCase):
         self.assertIn("usage:", result.stdout)
 
 
+class GeminiPreviewTtsTest(unittest.TestCase):
+    def test_preview_uses_beta_endpoint(self):
+        script = load("TTS/gemini_tts.py")
+        sdk = SimpleNamespace(Client=mock.Mock(), types=mock.Mock())
+        modules = {"google": SimpleNamespace(genai=sdk), "google.genai": sdk}
+        model = "gemini-3.1-flash-tts-preview"
+        with tempfile.TemporaryDirectory() as tmp:
+            source = os.path.join(tmp, "notice.txt")
+            with open(source, "w", encoding="utf-8") as stream:
+                stream.write("안녕하세요.")
+            with (
+                mock.patch.dict(sys.modules, modules),
+                mock.patch.dict(os.environ, GEMINI_API_KEY="test-token"),
+                mock.patch.object(sys, "argv", ["gemini_tts.py", source, "--model", model]),
+                mock.patch.object(script, "legacy_single_speaker_tts", return_value=b"\x00\x00"),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                script.main()
+            sdk.Client.assert_called_once_with(api_key="test-token", http_options={"api_version": "v1beta"})
+            self.assertTrue(os.path.isfile(script.get_output_filename(source)))
+
+
+class GeminiTranscribeTest(unittest.TestCase):
+    def test_transcribe_uses_beta_endpoint(self):
+        script = load("STT/gemini_transcribe_stt.py")
+        sdk = SimpleNamespace(Client=mock.Mock())
+        modules = {"google": SimpleNamespace(genai=sdk), "google.genai": sdk}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = os.path.join(tmp, "clip.wav")
+            with open(source, "wb") as stream:
+                stream.write(b"audio")
+            with (
+                mock.patch.dict(sys.modules, modules),
+                mock.patch.dict(os.environ, GEMINI_API_KEY="test-token"),
+                mock.patch.object(sys, "argv", ["gemini_transcribe_stt.py", source]),
+                mock.patch.object(script, "probe_duration", return_value=1),
+                mock.patch.object(script, "transcribe", return_value=("안녕하세요.", [])),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                script.main()
+            sdk.Client.assert_called_once_with(api_key="test-token", http_options={"api_version": "v1beta"})
+            with open(script.get_output_filename(source), encoding="utf-8") as result:
+                self.assertEqual(result.read(), "안녕하세요.")
+
+
 class SpeechifyRequestTest(unittest.TestCase):
     def test_default_and_explicit_model_reach_synthesis_with_selected_voice(self):
         for override, expected in (([], "simba-3.5"), (["--model", "simba-3.0"], "simba-3.0")):

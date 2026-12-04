@@ -38,11 +38,13 @@ python TTS/gemini_tts.py input.txt --model gemini-3.1-flash-tts-preview --langua
 
 **다중 화자**(`--multi-speaker`를 줄 때만, 자동 감지 없음): 대본의 `[화자1]`/`[화자2]`(또는 `[Speaker1]`/`[Speaker2]`, `[1]`/`[2]`) 태그로 대사를 나눈다. 두 명까지이며 다른 태그는 본문으로 읽힌다. 모든 모델에 같다.
 
-| 모델 | 출력 요금 (1M tok) | 비고 |
+| 모델 | 표준 유료 등급의 오디오 출력 100만 토큰당 요금 | 비고 |
 |------|------|------|
-| gemini-3.8-flash-tts | $18 (2026-12-31까지 무료) | 기본값. 표현력 우선 |
-| gemini-3.8-flash-lite-tts | $12 (2026-12-31까지 무료) | 대량·저비용 |
+| gemini-3.8-flash-tts | 2026년 12월 31일까지 $9, 이후 $18 | 기본값. 표현력 우선 |
+| gemini-3.8-flash-lite-tts | 2026년 12월 31일까지 $6, 이후 $12 | 대량·저비용 |
 | gemini-3.1-flash-tts-preview | $20 | 레거시 |
+
+3.8 두 모델 모두 무료 등급에서는 무료다. 유료 등급에서는 입력 텍스트도 별도로 과금한다. [Flash TTS 요금](https://aistudio.google.com/docs/models/gemini-3.8-flash-tts#pricing), [Flash-Lite TTS 요금](https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts#pricing)
 
 ### 3.8과 레거시(2.5·3.1)의 차이
 

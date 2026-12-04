@@ -5,8 +5,7 @@ Google Gemini API의 네이티브 TTS 기능을 사용하여 텍스트를 음성
 기본 모델: gemini-3.8-flash-tts (정식판, 2026-09)
   - 130+ 언어 자동 감지 (--language-code 불필요)
   - 30개 프리셋 음성 + 확장 음성 라이브러리·보이스 디자인 ID(voice_...) 사용 가능
-  - 2026-12-31까지 무료 (이후 입력 $1/1M tok, 출력 $18/1M tok)
-  - 저비용 대량용: gemini-3.8-flash-lite-tts (출력 $12/1M tok)
+  - 저비용 대량용: gemini-3.8-flash-lite-tts
 
 모델별 호출 경로:
   - 3.8 이후: Interactions API REST 직접 호출 (SDK 불필요). 입력은 낭독 대본으로만
@@ -610,7 +609,7 @@ def main():
                 style=args.style,
             )
     else:
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
         if args.multi_speaker:
             audio_data = legacy_multi_speaker_tts(
                 client, types, text, voice1, voice2, args.model,
