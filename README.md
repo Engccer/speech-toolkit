@@ -1,8 +1,8 @@
 # speech-toolkit
 
-AI API 기반 텍스트↔음성 변환 CLI 스크립트 모음(TTS 5종 + STT 7종). 코딩 에이전트(Claude Code, Codex 등)의 스킬로도, 단독 CLI로도 쓸 수 있다. <!-- sanitize: allow 설치 대상 안내 -->
+AI API 기반 텍스트↔음성 변환 CLI 스크립트 모음(TTS 5종 + STT 8종, 그중 STT 1종은 API 없이 로컬 실행). 코딩 에이전트(Claude Code, Codex 등)의 스킬로도, 단독 CLI로도 쓸 수 있다. <!-- sanitize: allow 설치 대상 안내 -->
 
-CLI scripts for text-to-speech (5 providers) and speech-to-text (7 providers). Works standalone or as an agent skill.
+CLI scripts for text-to-speech (5 providers) and speech-to-text (8 providers, one running locally). Works standalone or as an agent skill.
 
 ## 설치
 
@@ -13,7 +13,7 @@ git clone https://github.com/Engccer/speech-toolkit
 pip install -r requirements.txt
 ```
 
-Python 3.12 기준. `STT/daglo_stt.py`만 ngrok 계정(pyngrok)이 추가로 필요하고, `STT/gemini_transcribe_stt.py`는 길이 상한 초과 파일을 자동 분할할 때 ffmpeg/ffprobe를 쓴다. `STT/muse_stt.py`는 API가 PCM WAV만 받으므로 ffmpeg가 항상 필요하다. 긴 대본을 나눠 합성하는 `TTS/long_tts.py`도 ffmpeg/ffprobe를 쓴다. `TTS/openai_tts.py`는 압축 포맷 출력에 ffmpeg가 필요하다.
+Python 3.12 기준. `STT/daglo_stt.py`만 ngrok 계정(pyngrok)이 추가로 필요하고, `STT/gemini_transcribe_stt.py`는 길이 상한 초과 파일을 자동 분할할 때 ffmpeg/ffprobe를 쓴다. `STT/muse_stt.py`는 API가 PCM WAV만 받으므로 ffmpeg가 항상 필요하다. 긴 대본을 나눠 합성하는 `TTS/long_tts.py`도 ffmpeg/ffprobe를 쓴다. `TTS/openai_tts.py`는 압축 포맷 출력에 ffmpeg가 필요하다. 로컬 전사 `STT/cohere_stt.py`는 torch·transformers·pyannote.audio를 따로 설치해야 한다(설치법은 [받아쓰기](references/stt.md#cohere-transcribe-2-로컬-실행)).
 
 ## 사용법
 

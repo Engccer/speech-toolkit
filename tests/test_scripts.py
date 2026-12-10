@@ -51,6 +51,11 @@ class HelpWithoutKeyTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("usage:", result.stdout)
 
+    def test_cohere_help_without_torch(self):
+        result = self.run_help("STT/cohere_stt.py")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("usage:", result.stdout)
+
     def test_long_tts_help_without_key_or_sdk(self):
         result = self.run_help("TTS/long_tts.py")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -292,3 +297,17 @@ class ElevenLabsVoiceMappingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CohereSpeakerMergeTest(unittest.TestCase):
+    """단어 시각과 화자 구간을 합쳐 [화자 N] 블록을 만든다(torch 없이 돈다)."""
+
+    def test_assign_speakers_orders_labels_and_fills_gaps(self):
+        mod = load("STT/cohere_stt.py")
+        words = [{"w": "안녕", "s": 0.0, "e": 0.5}, {"w": "하세요", "s": 0.5, "e": 1.0},
+                 {"w": "네", "s": 1.6, "e": 1.8},  # 구간 사이 무음: 가까운 B 구간에 붙는다
+                 {"w": "반가워요", "s": 2.0, "e": 2.6}]
+        segs = [{"s": 2.0, "e": 3.0, "spk": "B"}, {"s": 0.0, "e": 1.2, "spk": "A"}]
+        blocks = mod.assign_speakers(words, segs)
+        self.assertEqual(blocks, [(1, ["안녕", "하세요"]), (2, ["네", "반가워요"])])
+        self.assertEqual(mod.format_blocks(blocks), "[화자 1]\n안녕 하세요\n\n[화자 2]\n네 반가워요\n")

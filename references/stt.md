@@ -11,8 +11,9 @@
 - [Gemini 3.5 Transcribe 옵션](#gemini-35-transcribe-옵션)
 - [Meta Muse Voice Transcribe 옵션](#meta-muse-voice-transcribe-옵션)
 - [Daglo ngrok 설정](#daglo-ngrok-설정)
+- [Cohere Transcribe 2 로컬 실행](#cohere-transcribe-2-로컬-실행)
 
-7개 엔진 모두 화자 분리(diarization)를 한다. 파일 크기·길이·정확도·언어로 선택.
+8개 엔진 모두 화자 분리(diarization)를 한다. Cohere는 전사 모델에 화자 분리가 없어 pyannote로 붙인다. 파일 크기·길이·정확도·언어로 선택.
 
 | 도구 | 모델 | 화자 분리 | 최대 | 환경변수 | 특이사항 |
 |------|------|----------|------|----------|---------|
@@ -23,6 +24,7 @@
 | `STT/mistral_stt.py` | Voxtral Mini Transcribe v2 | O | 1 GB / 3시간 | `MISTRAL_API_KEY` | 13개 언어. **$0.003/분** |
 | `STT/daglo_stt.py` | Daglo (비동기) | O | 제한없음 | `DAGLO_API_KEY` | **ngrok 터널 필요** (로컬 파일 호스팅용) |
 | `STT/muse_stt.py` | Muse Voice Transcribe 1.0 | O(20명+) | 10분/요청 (초과분 자동 분할) | `META_API_KEY` | Meta Model API. **$0.003/분**. 스트리밍 WER 3.1%. 언어·키텀 바이어싱, 코드 스위칭. ffmpeg 필수 |
+| `STT/cohere_stt.py` | Cohere Transcribe 2 (2B·Nano) + pyannote community-1 | O(pyannote) | 메모리 한도 | 없음 | **로컬·무료**. Apple GPU로 실시간의 약 100배(화자 분리 포함 약 18배). 외부 전송 없음. 키텀 미지원 |
 
 ## 입력 포맷
 
@@ -35,6 +37,7 @@
 | Muse | MP3, M4A, WAV, FLAC, AAC, OGG, AIFF, MP4, MOV, AVI, WEBM, MKV (모두 ffmpeg로 PCM WAV 변환 후 전송) |
 | Mistral | MP3, M4A, WAV, FLAC, OGG |
 | Daglo | MP3, M4A, WAV, FLAC, AAC, OGG, MP4, MOV, AVI |
+| Cohere (로컬) | MP3, M4A, WAV, FLAC, AAC, OGG, AIFF, MP4, MOV, AVI, WEBM, MKV (ffmpeg로 디코딩) |
 
 ## 사용 예와 출력 형식
 
@@ -53,7 +56,7 @@ python STT/daglo_stt.py recording.m4a             # ngrok 사전 설정 필요
 
 | 엔진 | 화자 표기 |
 |------|----------|
-| Deepgram·ElevenLabs·Mistral·Daglo | 화자가 바뀔 때 `[화자 N]` 한 줄, 다음 줄에 그 화자의 발화 |
+| Deepgram·ElevenLabs·Mistral·Daglo·Cohere | 화자가 바뀔 때 `[화자 N]` 한 줄, 다음 줄에 그 화자의 발화 |
 | Deepgram `--timestamps` | `_deepgram_ts.txt`에 한 줄씩 `[HH:MM:SS] [화자 N] 발화` |
 | Muse | `[화자 A]`, 분할되면 `[화자 1-A]`(조각 번호-라벨) |
 | Gemini 3.5 Transcribe | `[spk_1] (0:00:01 - 0:00:12) 발화` (화자 분리·타임스탬프를 쓸 때) |
@@ -83,6 +86,7 @@ python STT/daglo_stt.py recording.m4a             # ngrok 사전 설정 필요
 - **한·영이 한 문장 안에서 섞이는 녹음** → Muse(네이티브 코드 스위칭) 또는 Deepgram `--multi`
 - **20MB+ 파일을 Gemini로** → Files API 자동 전환되니 추가 설정 불필요
 - **Daglo 사용 전** → ngrok 인증 토큰 등록 필수
+- **비용 없이, 또는 녹음을 외부로 보내지 않고** → Cohere 로컬(`cohere_stt.py`). 소음 많은 현장 녹음은 화자 구분이 불안정하다
 
 ## Deepgram 옵션
 
@@ -174,3 +178,31 @@ Daglo는 비동기 콜백 방식이라 로컬 파일을 외부에서 다운로�
 ngrok config add-authtoken <your-token>
 python STT/daglo_stt.py recording.m4a   # 자동으로 ngrok 터널 시작
 ```
+
+## Cohere Transcribe 2 로컬 실행
+
+API 키 없이 이 컴퓨터에서 전사한다. 전사는 Cohere Transcribe 2(Apache 2.0, 한국어 포함 14개 언어), 화자 분리는 pyannote `speaker-diarization-community-1`(CC BY 4.0)이 맡는다. 단어별 시각을 뽑아 각 단어 가운데 시점에 말하던 화자를 붙이고, 이어진 단어를 `[화자 N]` 블록으로 묶는다. 화자 번호는 처음 말한 순서다.
+
+설치(무거운 의존성이라 `requirements.txt`에 넣지 않고 전용 가상환경을 쓴다):
+
+```bash
+uv venv ~/.venvs/cohere-transcribe --python 3.12
+uv pip install --python ~/.venvs/cohere-transcribe/bin/python \
+  "git+https://github.com/huggingface/transformers" torch numpy pyannote.audio
+~/.venvs/cohere-transcribe/bin/python STT/cohere_stt.py meeting.m4a
+```
+
+첫 실행에 모델(2B 약 8GB, Nano 1.7GB, 화자 분리 약 30MB)을 Hugging Face 캐시에 받는다. 로그인은 필요 없다. 화자 분리 기본 모델 `pyannote-community/speaker-diarization-community-1`은 공식 저장소(`pyannote/…`, 약관 동의 필요)와 파일 해시가 같은 사본이다. 공식 저장소나 로컬 폴더를 쓰려면 `PYANNOTE_MODEL`에 지정한다.
+
+| 옵션 | 기본 | 설명 |
+|------|------|------|
+| `--lang` | `ko` | 언어 코드 |
+| `--model` | `2.0` | `nano`는 약 3배 빠르고 한국어 정확도가 조금 낮다 |
+| `--mode` | `verbatim` | `clean`은 추임새·반복을 걸러 낸다 |
+| `--no-diarize` | 끔 | 본문만 저장(화자 분리 단계 생략) |
+| `--speakers N` | 자동 | 화자 수 고정. 실측에서 자동보다 나아지지 않았다 |
+
+- 실측(Apple M 시리즈, 한국어): 3시간 회의 녹음이 전사 약 2분, 화자 분리 약 8분. ElevenLabs Scribe 결과와의 글자 불일치는 화상회의 녹음 8~9%, 소음 많은 현장 녹음 약 21%였다. 모델은 시각을 한글(열시)로 적어 숫자로 적는 엔진과 비교하면 수치가 부풀려진다.
+- 화자 구분은 ElevenLabs와 화상회의 녹음에서 87~98% 일치했고 소음 많은 현장 녹음에서는 56%였다. 짧은 맞장구는 앞사람 발언에 섞이고, 몇 글자뿐인 가짜 화자가 생기기도 한다.
+- 소음·무음 구간에서 같은 말을 수십 번 되풀이하며 실제 발언을 지우는 반복 루프가 있다. 스크립트는 `no_repeat_ngram_size=6`으로 막는다. `repetition_penalty`는 정확도를 떨어뜨려 쓰지 않는다.
+- 키텀(사용자 어휘)과 실시간 스트리밍은 모델이 지원하지 않는다. 출력은 원자적으로 교체하며 실패하면 이전 출력이 남는다. 저장 성공만 종료 코드 0이다.

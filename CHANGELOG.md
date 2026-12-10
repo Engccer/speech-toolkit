@@ -1,5 +1,9 @@
 # 변경 이력
 
+## 2.4.0 (2026-12-11)
+
+- 로컬 STT `STT/cohere_stt.py`를 추가했다. Cohere Transcribe 2로 API 키 없이 전사하고 pyannote community-1로 `[화자 N]` 화자 분리를 붙인다. 반복 루프를 `no_repeat_ngram_size=6`으로 막는다.
+
 ## 2.3.0 (2026-12-05)
 
 - Google Gen AI Python SDK를 3.7.0으로 올렸다. Gemini 3.5 Transcribe와 2.5·3.1 미리보기 음성 합성 모델을 호출할 때는 이 모델을 제공하는 `v1beta`를 지정한다.

@@ -1,9 +1,9 @@
 ---
 name: speech-toolkit
-description: "텍스트→음성(TTS)과 음성→텍스트(STT) 변환 CLI 스크립트 모음. TTS는 Gemini/ElevenLabs/OpenAI/Speechify/Azure 5종, STT는 Daglo/Deepgram/ElevenLabs/Gemini/Gemini 3.5 Transcribe/Meta Muse/Mistral 7종. 다음 요청에 사용: 텍스트를 음성으로 변환, 나레이션·오디오북 음원 생성, 음성·영상 파일 전사, 회의 녹음 텍스트 변환, TTS, STT, transcription. Use for text-to-speech (TTS) and speech-to-text (STT): generate narration audio from text or transcribe audio/video files to text with multiple AI providers."
+description: "텍스트→음성(TTS)과 음성→텍스트(STT) 변환 CLI 스크립트 모음. TTS는 Gemini/ElevenLabs/OpenAI/Speechify/Azure 5종, STT는 Daglo/Deepgram/ElevenLabs/Gemini/Gemini 3.5 Transcribe/Meta Muse/Mistral 7종과 API 키 없이 로컬에서 도는 Cohere Transcribe 2(+pyannote 화자 분리). 다음 요청에 사용: 텍스트를 음성으로 변환, 나레이션·오디오북 음원 생성, 음성·영상 파일 전사, 회의 녹음 텍스트 변환, 무료·오프라인 로컬 전사, TTS, STT, transcription. Use for text-to-speech (TTS) and speech-to-text (STT): generate narration audio from text or transcribe audio/video files to text with multiple AI providers."
 license: MIT
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
 ---
 
 # speech-toolkit
@@ -36,6 +36,7 @@ metadata:
 | STT(1~2GB 대용량·영상 컨테이너) | `STT/elevenlabs_stt.py` | `ELEVENLABS_API_KEY` |
 | STT(화자 10명 이상·한영 혼용) | `STT/muse_stt.py` | `META_API_KEY` |
 | STT(저비용·13개 언어) | `STT/mistral_stt.py` | `MISTRAL_API_KEY` |
+| STT(무료·로컬·외부 전송 없음, Apple Silicon 권장) | `STT/cohere_stt.py` | 없음(전용 가상환경) |
 
 상세 옵션은 `references/tts.md`·`references/stt.md` 참조(필요할 때만 로드).
 
@@ -53,4 +54,5 @@ python STT/deepgram_stt.py meeting.m4a --lang ko
 python STT/gemini_transcribe_stt.py meeting.m4a --lang ko-KR
 python STT/muse_stt.py meeting.m4a --lang ko,en --timestamps
 python STT/mistral_stt.py lecture.mp3 --lang ko --no-diarize
+~/.venvs/cohere-transcribe/bin/python STT/cohere_stt.py meeting.m4a
 ```
